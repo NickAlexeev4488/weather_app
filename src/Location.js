@@ -1,32 +1,22 @@
+import { PanelComponent } from "./components/PanelComponent.js"
+import { ButtonComponent } from "./components/ButtonComponent.js"
+import { TextComponent } from "./components/TextComponent.js"
+import { ListComponent } from "./components/ListComponent.js"
+
 export class Location {
   constructor({ onSelect, onRemove }) {
     this.onSelect = onSelect
     this.onRemove = onRemove
 
-    this.root = document.createElement("section")
-    this.root.className = "panel"
+    const panel = new PanelComponent("Локации")
+    this.root = panel.root
 
-    const header = document.createElement("div")
-    header.className = "panelHeader"
+    const list = new ListComponent()
+    this.list = list.el
 
-    const title = document.createElement("div")
-    title.className = "panelTitle"
-    title.textContent = "Локации"
+    const hint = new TextComponent("Добавьте города и переключайтесь между ними.", "textMuted")
 
-    header.append(title)
-
-    const body = document.createElement("div")
-    body.className = "panelBody"
-
-    this.list = document.createElement("div")
-    this.list.className = "list"
-
-    const hint = document.createElement("div")
-    hint.className = "textMuted"
-    hint.textContent = "Добавьте города и переключайтесь между ними."
-
-    body.append(this.list, hint)
-    this.root.append(header, body)
+    panel.body.append(this.list, hint.el)
   }
 
   render(locations, activeId) {
@@ -34,7 +24,20 @@ export class Location {
     locations.forEach(loc => {
       const item = document.createElement("div")
       item.className = "locationItem" + (loc.id === activeId ? " locationItemActive" : "")
-      item.textContent = loc.title
+
+      const name = document.createElement("div")
+      name.textContent = loc.title
+
+      const right = document.createElement("div")
+      if (loc.kind === "city") {
+        const rm = new ButtonComponent("Удалить", "btnSmall", e => {
+          e.stopPropagation()
+          this.onRemove(loc.id)
+        })
+        right.append(rm.el)
+      }
+
+      item.append(name, right)
       item.addEventListener("click", () => this.onSelect(loc.id))
       this.list.append(item)
     })

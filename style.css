@@ -13,7 +13,7 @@ body {
 
 .container {
   background-color: #df8888;
-  max-width: 980px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 18px;
 }
@@ -61,7 +61,6 @@ body {
 }
 
 .panel {
-  border: 1px solid rgba(0,0,0,0.15);
   border-radius: 8px;
   overflow: hidden;
   background: #fff;
@@ -69,7 +68,7 @@ body {
 
 .panelHeader {
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(0,0,0,0.1);
+  border-bottom: 2px solid #df8888;
 }
 
 .panelTitle {
@@ -92,4 +91,10 @@ body {
   flex-direction: column;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+.btnSmall {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
 }

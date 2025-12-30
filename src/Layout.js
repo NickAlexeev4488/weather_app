@@ -1,3 +1,5 @@
+import { ButtonComponent } from "./components/ButtonComponent.js"
+
 export class Layout {
   constructor({ onRefresh, onAddCity }) {
     this.root = document.createElement("div")
@@ -13,15 +15,11 @@ export class Layout {
     const actions = document.createElement("div")
     actions.className = "actions"
 
-    this.refreshBtn = document.createElement("button")
-    this.refreshBtn.className = "btn"
-    this.refreshBtn.textContent = "Обновить"
-    this.refreshBtn.addEventListener("click", onRefresh)
+    const refresh = new ButtonComponent("Обновить", "", onRefresh, true)
+    const add = new ButtonComponent("Добавить город", "", onAddCity, true)
 
-    this.addBtn = document.createElement("button")
-    this.addBtn.className = "btn"
-    this.addBtn.textContent = "Добавить город"
-    this.addBtn.addEventListener("click", onAddCity)
+    this.refreshBtn = refresh.el
+    this.addBtn = add.el
 
     actions.append(this.refreshBtn, this.addBtn)
     header.append(title, actions)
