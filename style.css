@@ -277,3 +277,12 @@ body {
   flex-wrap: wrap;
 }
 
+@media (max-width: 860px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+  .forecastGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
