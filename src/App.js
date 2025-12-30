@@ -19,7 +19,8 @@ export class App {
 
     this.layout = new Layout({
       onRefresh: () => this.refresh(),
-      onAddCity: () => this.openAddCityModal()
+      onAddCity: () => this.openAddCityModal(),
+      onReset: () => this.resetApp()
     })
 
     this.locations = new Location({
@@ -84,7 +85,7 @@ export class App {
       await this.loadForecastByActive()
       return
     }
-    
+
     try {
       const coords = await this.geo.getCurrentCoords()
       const geoLoc = {
@@ -100,7 +101,13 @@ export class App {
       this.persist()
       this.render()
       await this.loadForecastByActive()
-    } catch {
+    } catch (e) {      
+      const denied = e && e.code === 1
+      if (!denied) {
+        this.forecast.renderError("Не удалось получить геолокацию. Попробуйте ещё раз.")
+        return
+      }
+    
       const modal = new CityFormModal({
         title: "Выберите город",
         primaryActionText: "Сохранить",
@@ -115,7 +122,7 @@ export class App {
         onClose: () => {}
       })
       modal.open()
-    }
+    }    
   }
 
   render() {
@@ -209,4 +216,18 @@ export class App {
     })
     modal.open()
   }
+
+  resetApp() {
+    this.storage.clear()
+  
+    this.state.locations = []
+    this.state.activeId = null
+    this.state.forecast = null
+  
+    this.render()
+    this.forecast.renderEmpty()
+  
+    this.bootstrap()
+  }
+  
 }

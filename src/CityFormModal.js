@@ -157,8 +157,8 @@ export class CityFormModal {
 
     this.okBtn.disabled = true
     try {
-      await this.onSubmitCity(this.selected)
       this.modal.close()
+      await this.onSubmitCity(this.selected)
       if (this.onClose) this.onClose()
     } catch {
       this.setError("Не удалось добавить город.")

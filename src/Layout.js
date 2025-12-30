@@ -1,7 +1,7 @@
 import { ButtonComponent } from "./components/ButtonComponent.js"
 
 export class Layout {
-  constructor({ onRefresh, onAddCity }) {
+  constructor({ onRefresh, onAddCity, onReset }) {
     this.root = document.createElement("div")
     this.root.className = "container"
 
@@ -17,11 +17,13 @@ export class Layout {
 
     const refresh = new ButtonComponent("Обновить", "", onRefresh, true)
     const add = new ButtonComponent("Добавить город", "", onAddCity, true)
-
+    const reset = new ButtonComponent("Сбросить", "", onReset, true)
+    this.resetBtn = reset.el
+    
     this.refreshBtn = refresh.el
     this.addBtn = add.el
 
-    actions.append(this.refreshBtn, this.addBtn)
+    actions.append(this.refreshBtn, this.addBtn, this.resetBtn)
     header.append(title, actions)
 
     const mainGrid = document.createElement("div")
