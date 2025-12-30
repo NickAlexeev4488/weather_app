@@ -1,7 +1,7 @@
 export class ModalComponent {
   constructor(titleText = "") {
     this.overlay = document.createElement("div")
-    this.overlay.className = "modalOverlay"
+    this.overlay.className = "blackBox"
 
     this.modal = document.createElement("div")
     this.modal.className = "modal"

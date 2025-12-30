@@ -33,10 +33,10 @@ export class CityFormModal {
     this.footer = document.createElement("div")
     this.footer.className = "footerRow"
 
-    const cancel = new ButtonComponent("Отмена", "btnGhost", () => this.close())
+    const cancel = new ButtonComponent("Отмена", "btnSmall", () => this.close())
     this.cancelBtn = cancel.el
 
-    const ok = new ButtonComponent(primaryActionText, "btnPrimary", async () => {
+    const ok = new ButtonComponent(primaryActionText, "btnSmall", async () => {
       await this.trySubmit()
     })
     this.okBtn = ok.el
