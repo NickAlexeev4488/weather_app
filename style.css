@@ -103,7 +103,7 @@ body {
   border: 1px solid #df8888;
 }
 
-.btn:hover {
+.btnSmall:hover {
   color: #fff;
   background-color: #df8888;
 }

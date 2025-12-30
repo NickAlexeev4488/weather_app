@@ -16,7 +16,7 @@ export class App {
     this.geo = new Geolocation()
 
     this.layout = new Layout({
-      onRefresh: () => {},
+      onRefresh: () => this.refresh(),
       onAddCity: () => this.openAddCityModal()
     })
 
@@ -97,6 +97,10 @@ export class App {
     } catch {
       this.forecast.renderError("Не удалось получить прогноз. Проверьте соединение и попробуйте ещё раз.")
     }
+  }
+
+  refresh() {
+    this.loadForecastByActive()
   }
 
   onSelectLocation(id) {
