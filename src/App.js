@@ -6,6 +6,7 @@ import { WeatherApi } from "./api/WeatherApi.js"
 import { CityFormModal } from "./CityFormModal.js"
 import { CitiesApi } from "./api/CitiesApi.js"
 import { Geolocation } from "./Geolocation.js"
+import { Storage } from "./Storage.js"
 
 export class App {
   constructor(mountEl) {
@@ -14,6 +15,7 @@ export class App {
     this.weatherApi = new WeatherApi()
     this.citiesApi = new CitiesApi()
     this.geo = new Geolocation()
+    this.storage = new Storage("weather_app_state_v1")
 
     this.layout = new Layout({
       onRefresh: () => this.refresh(),
@@ -32,11 +34,57 @@ export class App {
     this.mountEl.replaceChildren(this.layout.root)
     this.layout.leftCol.append(this.locations.root)
     this.layout.rightCol.append(this.forecast.root)
+    this.restore()
     this.bootstrap()
+  }
+
+  restore() {
+    const saved = this.storage.load()
+    if (!saved) return
+
+    if (Array.isArray(saved.locations)) {
+      this.state.locations = saved.locations
+        .filter(x => x && typeof x === "object")
+        .map(x => ({
+          id: x.id || `loc_${Date.now().toString(16)}`,
+          kind: x.kind === "geo" ? "geo" : "city",
+          title: String(x.title || "Локация"),
+          subtitle: String(x.subtitle || ""),
+          latitude: Number(x.latitude),
+          longitude: Number(x.longitude)
+        }))
+        .filter(x => Number.isFinite(x.latitude) && Number.isFinite(x.longitude))
+    }
+
+    if (saved.activeId && this.state.locations.some(l => l.id === saved.activeId)) {
+      this.state.activeId = saved.activeId
+    } else if (this.state.locations.length > 0) {
+      this.state.activeId = this.state.locations[0].id
+    }
+  }
+
+  persist() {
+    this.storage.save({
+      activeId: this.state.activeId,
+      locations: this.state.locations.map(l => ({
+        id: l.id,
+        kind: l.kind,
+        title: l.title,
+        subtitle: l.subtitle,
+        latitude: l.latitude,
+        longitude: l.longitude
+      }))
+    })
   }
 
   async bootstrap() {
     this.render()
+
+    if (this.state.locations.length > 0 && this.state.activeId) {
+      await this.loadForecastByActive()
+      return
+    }
+    
     try {
       const coords = await this.geo.getCurrentCoords()
       const geoLoc = {
@@ -49,6 +97,7 @@ export class App {
       }
       this.state.locations = [geoLoc]
       this.state.activeId = geoLoc.id
+      this.persist()
       this.render()
       await this.loadForecastByActive()
     } catch {
@@ -59,6 +108,7 @@ export class App {
           const loc = this.makeCityLocation(city)
           this.state.locations = [loc]
           this.state.activeId = loc.id
+          this.persist()
           this.render()
           await this.loadForecastByActive()
         },
@@ -106,6 +156,7 @@ export class App {
   onSelectLocation(id) {
     if (!this.state.locations.some(l => l.id === id)) return
     this.state.activeId = id
+    this.persist()
     this.render()
     this.loadForecastByActive()
   }
@@ -121,6 +172,7 @@ export class App {
       this.state.activeId = next.length ? next[0].id : null
     }
 
+    this.persist()
     this.render()
     if (this.state.activeId) this.loadForecastByActive()
   }
@@ -149,6 +201,7 @@ export class App {
         const loc = this.makeCityLocation(city)
         this.state.locations = [...this.state.locations, loc]
         this.state.activeId = loc.id
+        this.persist()
         this.render()
         await this.loadForecastByActive()
       },
