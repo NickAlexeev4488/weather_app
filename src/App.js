@@ -3,16 +3,19 @@ import { Layout } from "./Layout.js"
 import { Location } from "./Location.js"
 import { Forecast } from "./Forecast.js"
 import { WeatherApi } from "./api/WeatherApi.js"
+import { CityFormModal } from "./CityFormModal.js"
+import { CitiesApi } from "./api/CitiesApi.js"
 
 export class App {
   constructor(mountEl) {
     this.mountEl = mountEl
     this.state = new State()
     this.weatherApi = new WeatherApi()
+    this.citiesApi = new CitiesApi()
 
     this.layout = new Layout({
       onRefresh: () => {},
-      onAddCity: () => {}
+      onAddCity: () => this.openAddCityModal()
     })
 
     this.locations = new Location({
@@ -50,15 +53,31 @@ export class App {
       const loc = this.state.locations[0]
       const f = await this.weatherApi.getForecast(loc.latitude, loc.longitude)
       this.forecast.renderForecast(f)
-
-      console.log(this.forecast);
-      
-    } catch (e) {
-      console.log(this.forecast);
-      const msg = e && e.message ? e.message : "Unknown error"
-      const details = e && e.details ? String(e.details).slice(0, 180) : ""
-      const text = details ? `${msg}. ${details}` : msg
-      this.forecast.renderError(text)
+    } catch {
+      this.forecast.renderError("Не удалось получить прогноз.")
     }
+  }
+
+  openAddCityModal() {
+    const modal = new CityFormModal({
+      title: "Добавить город",
+      primaryActionText: "Добавить",
+      onSubmitCity: async city => {
+        const loc = {
+          id: `city_${Date.now().toString(16)}`,
+          kind: "city",
+          title: String(city.name),
+          subtitle: this.citiesApi.label(city),
+          latitude: Number(city.latitude),
+          longitude: Number(city.longitude)
+        }
+        this.state.locations = [loc]
+        this.state.activeId = loc.id
+        this.locations.render(this.state.locations, this.state.activeId)
+        await this.loadForecastForFirst()
+      },
+      onClose: () => {}
+    })
+    modal.open()
   }
 }
